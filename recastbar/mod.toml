@@ -1,0 +1,37 @@
+# Recast Bars 1.0.0 — new for XIFO (not a port). Every spell and ability recast running on us as a bar:
+# the client's own recast table (game.recasts(): what it keeps when we cast or use, with the whole length
+# the server gave when it started), one row per recast — icon, name and m:ss — the soonest ready on top,
+# the rest beneath, as the screenshot ask had it. The name resolution (recast timer -> ability, with the
+# sub-list rows naming the timer over its moves) and the charge-ability reckoning (Quick Draw, Stratagems
+# and Ready show the time to the next charge and the charges ready) are the bundled Timers mod's
+# (its rows.lua's charge_rule and charges; the client's /recast has the same rule, client/timers.rs).
+# Monster skills are not here: the client tracks our own recasts only.
+name = "Recast Bars"
+version = "1.0.0"
+description = "Every spell and ability recast running on us as a bar: icon, name and countdown, the soonest ready on top and the rest beneath. Drag it to move it."
+permissions = []
+
+[commands.recastbar]
+help = "Shows or hides the Recast Bars for this session."
+args = ""
+forms = [
+  { args = "reset", help = "Puts the bars back at their default place." },
+]
+
+[commands.rb]
+help = "The same as //recastbar."
+args = ""
+
+[settings.on]
+type = "bool"
+default = true
+label = "Recast Bars"
+help = "Shows every spell and ability recast running on us as a bar, the soonest ready on top. //recastbar toggles it for the session."
+
+[settings.width]
+type = "int"
+default = 200
+min = 120
+max = 420
+step = 10
+label = "Bar Width"

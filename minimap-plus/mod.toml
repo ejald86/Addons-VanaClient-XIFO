@@ -1,0 +1,84 @@
+# Minimap Plus 1.0.0 — new for XIFO (not a port). A resizable minimap you drag anywhere:
+# the zone map around you (the client's own hud.map element — the bundled Minimap mod's map,
+# at any size), the bundled Minimap mod's dots (game.entities' radar colours in the compass's,
+# the target larger on a red ring, each named in its tooltip, its dot reach), the location
+# panel's grid square (game.info().map_grid, "(H-6)" as client/map.rs Region::grid words it)
+# and the built-in minimap's zoom range (client/minimap.rs SPAN, 48..512 map pixels across).
+# The drag/keep pattern is the recastbar mod's (elements replaced by id, grips hidden not
+# removed — hud.clear and hud.remove take handlers with them). The wheel zoom is Map Overlay's
+# (the mod's mouse filter takes the wheel over the map, which needs input.capture; a HUD
+# element gets no wheel event of its own).
+#
+# Shapes beyond the square are not possible mod-side: the client clips the map to a rectangle
+# in both UIs (client/map.rs draw_window, client/modern/hudmods.rs Kind::Map) and no API gives
+# a mod the map's pixels to mask with (game.map() is metadata; ui.pixels is a mod's own
+# buffer), so a round map would need the client to grow one.
+name = "Minimap Plus"
+version = "1.0.0"
+description = "A resizable minimap you drag anywhere: the zone map around you with radar dots, your grid square (H-6), size and zoom kept. Drag it to move it, drag its corner to size it, the wheel over it to zoom, right-click it for a menu."
+authors = ["xifo"]
+permissions = ["input.capture"]
+
+[commands.minimap-plus]
+help = "Shows or hides Minimap Plus for this session."
+args = ""
+forms = [
+  { args = "reset", help = "Puts the map back at its default place, size and zoom." },
+  { args = "zoom <in|out|reset|N>", help = "Zoom: in or out by a quarter, or a number for the map pixels across (48 to 512; 160 by default). The wheel over the map zooms it too." },
+  { args = "size <small|medium|large|N>", help = "The map's size (100 to 480; medium, 211, by default)." },
+]
+
+[commands.mmap]
+help = "The same as //minimap-plus."
+args = ""
+
+[settings.on]
+type = "bool"
+default = true
+label = "Minimap Plus"
+help = "The resizable minimap. //minimap-plus toggles it for the session; right-click the map for its menu. Leave the standard Minimap mod off (Settings > Mods) — it owns the same map."
+tab = "Maps"
+place = 6
+
+[settings.grid]
+type = "bool"
+default = true
+label = "Grid square"
+help = "The zone's grid square as the location panel words it (H-6), over the map's corner."
+tab = "Maps"
+place = 7
+
+[settings.dots]
+type = "bool"
+default = true
+label = "Radar dots"
+help = "What stands around you, in the compass radar's colours: monsters and the rest the radar shows, the target larger on a red ring, each named in its tooltip."
+tab = "Maps"
+place = 8
+
+[settings.alpha]
+type = "int"
+default = 100
+min = 20
+max = 100
+step = 5
+label = "Map Opacity"
+help = "How opaque the map is (the Map Overlay's opacity is its own setting)."
+tab = "Maps"
+place = 9
+
+[settings.grip]
+type = "bool"
+default = true
+label = "Corner Grip"
+help = "The pale corner handle that sizes the map. Off hides the handle; the corner still resizes, invisibly."
+tab = "Maps"
+place = 10
+
+[settings.foes]
+type = "bool"
+default = false
+label = "Foes Only"
+help = "Shows only you and enemies (monsters) on the map, hiding NPCs and other players. Off shows everything the radar shows."
+tab = "Maps"
+place = 11

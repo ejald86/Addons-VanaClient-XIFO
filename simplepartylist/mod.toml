@@ -1,0 +1,79 @@
+# Simple Party List 1.0.0 — new for XIFO (not a port). The party as the screenshot ask had it: a frameless
+# list floating over the world, one row per member — job icons, status icons, the leader's star, the
+# name, the distance in yalms, and the HP, MP and TP bars with their values — standing in for the
+# game's party window (hidden while the list is up). Drag the list to move it, drag its bottom-right
+# corner to resize it; the place and the size are kept per account. A click on a row targets that
+# member.
+# The rows are HUD elements replaced by id (the recastbar's pattern — a window's place cannot be moved
+# from the mod in the modern UI); the game's party window is hidden with ui.native.hide ("party").
+name = "Simple Party List"
+version = "1.0.0"
+description = "The party as a frameless list floating over the world: job icons, status icons, the leader's star, the name, the distance in yalms, and the HP, MP and TP bars with their values — standing in for the game's party window. Drag the list to move it, its corner to resize; the background's opacity is a 0-100 percentage. Click a row to target its member."
+permissions = ["ui.native", "actions"]
+
+[commands.partylist]
+help = "Shows or hides the party list for this session."
+args = ""
+forms = [
+  { args = "reset", help = "Puts the list back at its default place and size." },
+  { args = "center", help = "Centres the list on the screen — a way out when a panel over it takes the clicks." },
+]
+
+[commands.pl]
+help = "The same as //partylist."
+args = ""
+
+[settings.on]
+type = "bool"
+default = true
+label = "Simple Party List"
+help = "Shows the party as a frameless list over the world, the game's party window hidden while it stands. //partylist toggles it for the session."
+
+[settings.hide_native]
+type = "bool"
+default = true
+label = "Hide the game's party window"
+help = "Hides the game's own party window while the list stands (needs the ui.native permission)."
+
+[settings.background]
+type = "int"
+default = 0
+min = 0
+max = 100
+step = 5
+label = "Background Opacity"
+help = "The dark panel behind the rows, as a percentage: 0 lets them float bare over the world (the screenshot), 100 a solid panel."
+
+[settings.background_color]
+type = "enum"
+default = "Dark"
+options = ["Dark", "Steel Grey", "Dark Blue"]
+label = "Background Colour"
+help = "The panel behind the rows: the dark the list started with, a dark steel grey, or a dark blue. Background Opacity sets how solid it is."
+
+[settings.alliance]
+type = "bool"
+default = false
+label = "Show the whole alliance"
+help = "Lists every alliance party (up to eighteen), not just your own six."
+
+[settings.distance]
+type = "bool"
+default = true
+label = "Distance readout"
+help = "Shows each member's distance in yalms at the right of their name (the blue 1.3y of the screenshot)."
+
+[settings.job_icons]
+type = "bool"
+default = true
+label = "Job icons"
+help = "Each member's job icon at the left of their row — the client's own pictogram, its name in the tip; the leader's star follows it."
+
+[settings.scale]
+type = "number"
+default = 1.0
+min = 0.5
+max = 2.0
+step = 0.05
+label = "List Size"
+help = "Grows or shrinks everything the list draws — names, icons, bars and the rows' height. The corner grip still moves and stretches the list itself."

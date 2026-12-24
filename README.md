@@ -5,3 +5,8 @@
 # TargetWatch
 
 <img width="518" height="123" alt="Screenshot_20261223_181004" src="https://github.com/user-attachments/assets/614c8943-999a-44e4-bfd2-2ed1aeecc9b0" />
+
+# Minimap Plus
+
+<img width="233" height="231" alt="image" src="https://github.com/user-attachments/assets/8b21d309-e1f7-4dfb-9836-f6869606e5f1" />
+

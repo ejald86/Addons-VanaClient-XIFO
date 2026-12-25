@@ -1,3 +1,7 @@
+# Extracted for XIFO's Target Watch (mod 0.1.0) from the bundled Timers mod's own table
+# (crates/vana-client/assets/mods/timers/data/actions.tsv, whose header says: "data/*.tsv made from
+# LSB's scripts and data" - LandSandBoat, GPL-3.0). Generated data inherits its inputs' licence: this
+# file stays GPL-3.0, the text is beside it (LICENSE). Columns as the Timers mod has them:
 # kind, id, target, effect, param, landed, base, formula, mods, know, tier.
 # kind	id	target	effect	param	landed	base	formula	mods	know	tier
 spell	55	self	39	E	230,266	600	ENH	mod:890,merit:2320,jp:169,status:419,status:469,tstatus:534,tmod:1019,status:339,lvl:1,aoe:366	p	0

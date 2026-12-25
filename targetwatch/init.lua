@@ -3,11 +3,11 @@
 -- The bar is the bundled target-bar's idea (name, HP %, distance, dragged to a saved place); the effect
 -- rows under it are new. Their timers come from two places:
 --   * the bundled Timers mod's service (mods.call "timers" "effects_on") when it runs: the effects it
---     tracks, timed by its durations reckoning — a countdown, m:ss, or h:mm:ss past an
+--     tracks, timed by its durations reckoning (LandSandBoat's) — a countdown, m:ss, or h:mm:ss past an
 --     hour;
 --   * what this mod tracks itself from action results and battle messages: any effect landing on the
 --     target, by anyone's hand, with its length from data/actions.tsv — the bundled Timers mod's own
---     table.
+--     table, made from LandSandBoat's scripts and data (GPL-3.0; the text is beside it in data/LICENSE).
 --     Those count down from the table's base length too; an effect the table gives no length for shows
 --     the time since it landed instead ("+m:ss", muted) — without a length a countdown would be a guess.
 -- The Timers call swallows everything: the panel is decoration, and an error re-raised from it would count
@@ -41,12 +41,33 @@ local override = nil   -- //targetwatch's session toggle; nil follows the settin
 local drag_from = nil
 local last_sig = nil
 local drawn = false    -- the panel's elements stand (the grip is hidden with them)
+local hide_state = nil     -- the game's target display's last state as pushed to the client
+local hide_warned = false  -- the ui.native permission notice has been shown
 
 local TW = {}
 
 local function visible()
   if override ~= nil then return override end
   return settings.get("on") == true
+end
+
+-- The game's own target display: this panel replaces it, so when the setting is on the game's target HUD
+-- is hidden with the client's ui.native.hide("target"). The hide needs the ui.native permission (the mod
+-- asks for it; allow it in Settings > Mods or with /lua grant targetwatch ui.native) and lifts by itself
+-- when this mod unloads. Pushed only on change, so the periodic timer can call it freely.
+local function apply_target_hide()
+  if not ui or not ui.native or not ui.native.hide then return end
+  local want = settings.get("hide_game_target") == true
+  if hide_state == want or (not want and hide_state == nil) then return end
+  local ok = pcall(ui.native.hide, "target", want)
+  if ok then
+    hide_state = want
+    hide_warned = false
+  elseif want and not hide_warned then
+    hide_warned = true
+    chat.add("Target Watch: hiding the game's target display needs the ui.native permission — allow it "
+      .. "in Settings > Mods, or with /lua grant targetwatch ui.native.")
+  end
 end
 
 -- Takes the panel down. The grip is hidden, not removed: hud.remove takes an element's handler with it.
@@ -94,7 +115,7 @@ local function read_timers(id)
   return list
 end
 
--- data/actions.tsv (the bundled Timers mod's table.
+-- data/actions.tsv (the bundled Timers mod's table, made from LandSandBoat's scripts and data — GPL-3.0,
 -- the text is beside it): kind, id, target, effect, param, landed, base, formula, mods, know, tier.
 -- What the rows here need: which result messages land the effect, the effect's status, the target the
 -- row is for (a "self" row lands on the caster and on nobody else), and its base length (a random
@@ -348,6 +369,7 @@ end)
 
 events.on("settings_changed", function()
   last_sig = nil
+  pcall(apply_target_hide)
 end)
 
 hud.on("grip", function(_, e)
@@ -384,6 +406,7 @@ commands.register("tw", toggle)
 
 -- Every so often, guarded: game.target() and the HUD read the world, which is not there off-world.
 timer.every(0.25, function()
+  pcall(apply_target_hide)
   local ok = pcall(draw)
   if not ok then clear() end
 end)
@@ -405,6 +428,9 @@ end
 timer.every(2, function()
   pcall(prune)
 end)
+
+-- Push the game's target display's state once at load (a no-op while the setting is off).
+pcall(apply_target_hide)
 
 TARGETWATCH = TW
 return TW

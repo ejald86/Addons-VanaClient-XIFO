@@ -1,17 +1,20 @@
-# Target Watch 1.0.0 — new for XIFO (not a port). The current target's HP bar with the effects on it,
+# Target Watch 1.0.1 — new for XIFO (not a port). The current target's HP bar with the effects on it,
 # each timed in minutes and seconds. The countdowns come from two places: the bundled Timers mod's service
 # (mods.call "timers" "effects_on") when it runs — its durations reckoning, LandSandBoat's — and, for the
 # effects it does not cover (another player's landing of the same status, or everything while Timers is not
 # running), this mod's own tracking of action results and battle messages, timed by data/actions.tsv: the
-# bundled Timers mod's own table. An effect the table gives no length for shows the time since it
+# bundled Timers mod's own table, made from LandSandBoat's scripts and data. That table is GPL-3.0 data
+# (generated data inherits its inputs' licences): the text is beside it in data/LICENSE, and the root
+# README's License section lists it. An effect the table gives no length for shows the time since it
 # landed instead — without a length a countdown would be a guess; Absorb-Stat's drain and boost are not
 # tracked at all (their length scales with the caster's skill and gear, so no honest estimate comes from
-# the table alone). No permissions: it reads the game's target, the Timers mod's list and its own
-# tracking only.
+# the table alone). It asks for one permission, ui.native, and only for the "Hide Game's Target Display"
+# option (ui.native.hide); everything else is read-only — the game's target, the Timers mod's list and its
+# own tracking.
 name = "Target Watch"
-version = "1.0.0"
-description = "The target's HP bar near the top of the screen with the effects on it under it, each timed in minutes and seconds: countdowns for the effects on the target, the time since it landed for the rest. Drag it to move it."
-permissions = []
+version = "1.0.1"
+description = "The target's HP bar near the top of the screen with the effects on it under it, each timed in minutes and seconds: countdowns for the effects on the target (LandSandBoat's durations, the Timers mod's reckoning when it runs), the time since it landed for the rest. Drag it to move it."
+permissions = ["ui.native"]
 
 [commands.targetwatch]
 help = "Shows or hides the Target Watch panel for this session."
@@ -46,3 +49,9 @@ type = "bool"
 default = true
 label = "Distance"
 help = "The target's distance under the bar."
+
+[settings.hide_game_target]
+type = "bool"
+default = false
+label = "Hide Game's Target Display"
+help = "Hides the game's own target display while this mod is loaded — this panel takes its place. Needs the ui.native permission: allow it in Settings > Mods (or /lua grant targetwatch ui.native). It comes back when the setting is off or the mod unloads."

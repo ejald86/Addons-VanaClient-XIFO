@@ -1,0 +1,109 @@
+# Mob Panel 1.0.0 — new for XIFO (not a port): a native take on the mobdb add-on's idea, and a sibling of the
+# Mob Info mod — the same monster knowledge, shaped by the player instead. Its monster database ships with the
+# mod: one file per zone (data/<zone>.lua, from the MobDB add-on — see CREDITS.md), loaded by the client's
+# require the moment a zone is first targeted, so there is no build step, no server folder and nothing to go
+# stale. The panel is HUD elements (the target-bar/targetwatch pattern), so which sections it shows, its width
+# and its text size are settings on the Mods page, it is dragged anywhere and keeps its place, and with the fade
+# setting it fades away after a set number of seconds and comes back on the next monster target.
+name = "Mob Panel"
+version = "1.0.0"
+description = "A panel about the monster you target: its level, whether it is a notorious monster and what job it fights as, whether it aggros and links, how it detects you, what it is weak and strong against, what it is immune to, what it drops and the spells it knows. The monster database ships with the mod (245 zones, from the MobDB add-on), loaded zone by zone as you play — no build step, no server folder. Choose which sections it shows, its width, its text size, and its background's opacity and colour, on the Mods page; drag it anywhere; it can fade away after a set number of seconds and return on your next monster target. //mobpanel or //mp opens and shuts it."
+authors = ["vana-client XIFO"]
+# It reads the game's target and its own bundled data files; nothing else.
+permissions = []
+
+[commands.mobpanel]
+help = "Shows or hides the Mob Panel; //mobpanel reset puts it back at its default place."
+args = ""
+forms = [
+  { args = "reset", help = "Puts the panel back at its default place." },
+]
+
+[commands.mp]
+help = "The same as //mobpanel."
+args = ""
+
+[settings.auto]
+type = "bool"
+default = true
+label = "Open On Target"
+help = "Open the panel when you target a monster, and close it when you stop."
+
+[settings.width]
+type = "int"
+default = 300
+min = 220
+max = 640
+step = 10
+label = "Panel Width"
+help = "The panel's width in pixels; its height follows what it shows."
+
+[settings.text_size]
+type = "number"
+default = 1.0
+min = 0.75
+max = 2.0
+step = 0.25
+label = "Text Size"
+help = "The panel's text size: 1 is the standard, larger values make the text — and the panel — bigger."
+
+[settings.background]
+type = "int"
+default = 80
+min = 0
+max = 100
+step = 5
+label = "Background Opacity"
+help = "The panel behind the rows, as a percentage: 0 lets them float bare over the world, 100 a solid panel."
+
+[settings.background_color]
+type = "enum"
+default = "Dark"
+options = ["Dark", "Steel Grey", "Dark Blue", "Client Surface"]
+label = "Background Colour"
+help = "The panel behind the rows: the dark the panel started with, a dark steel grey, a dark blue, or the client's own panel surface. Background Opacity sets how solid it is."
+
+[settings.fade]
+type = "number"
+default = 0
+min = 0
+max = 60
+step = 1
+label = "Fade Out (seconds)"
+help = "After this many seconds the panel fades away; targeting a monster again brings it back. 0 keeps it up until you close it."
+
+[settings.show_kind]
+type = "bool"
+default = true
+label = "Type and Jobs"
+help = "Whether the monster is a notorious monster, and the job it fights as."
+
+[settings.show_behaviour]
+type = "bool"
+default = true
+label = "Behaviour"
+help = "Whether it aggros and links, how it detects you, true sight and its respawn time."
+
+[settings.show_damage]
+type = "bool"
+default = true
+label = "Damage"
+help = "What it is weak and strong against: the elements, and the physical damage it takes."
+
+[settings.show_status]
+type = "bool"
+default = true
+label = "Status Effects"
+help = "The status effects the monster is immune to."
+
+[settings.show_drops]
+type = "bool"
+default = true
+label = "Drops"
+help = "What it drops."
+
+[settings.show_spells]
+type = "bool"
+default = true
+label = "Spells"
+help = "The spells the monster knows."

@@ -1,0 +1,162 @@
+# Name Tags — the client's name plates, replaced.
+#
+# Written from scratch for XIFO (2026-12-24). While the mod is on it hides the
+# stock plates (ui.native.hide "plates"; the client gates them on that flag in
+# client/mod.rs name_plates) and draws one draw.text label per loaded entity,
+# classified into types with their own size, colour and outline. The stock
+# visibility rules it mirrors (hidden entities, '_' names, untargetables, the
+# luopan models) are name_plates' filter; the distance-shrink curve is
+# plate_scale there. Not carried over: the plate's linkshell pearl, rank glyph
+# and job-master stars (their data is not exposed to mods), the /names command's
+# state (not readable from mods), and event-bound untargetable NPCs (rare,
+# transient — they get no label here either).
+name = "Name Tags"
+version = "0.1.0"
+description = "Replaces the game's name plates with custom labels: per-type size, colour and outline over players, NPCs and monsters."
+permissions = ["ui.native"]
+
+[settings.on]
+type = "bool"
+default = true
+label = "Name Tags"
+help = "Hides the game's name plates and draws the mod's labels instead. //nametags toggles it for the session."
+
+[settings.max_distance]
+type = "number"
+default = 50.0
+min = 10.0
+max = 200.0
+step = 5.0
+label = "Max Distance"
+help = "Labels beyond this many yalms are not drawn."
+
+[settings.outline]
+type = "bool"
+default = true
+label = "Outlines"
+help = "Draws an outline behind the label text, as the stock plates have."
+
+[settings.outline_colour]
+type = "colour"
+default = [0, 0, 0, 200]
+label = "Outline Colour"
+
+[settings.self_on]
+type = "bool"
+default = true
+label = "Label Me"
+help = "Draws a label over your own character."
+
+[settings.self_size]
+type = "number"
+default = 1.0
+min = 0.25
+max = 4.0
+step = 0.05
+label = "Self Size"
+
+[settings.self_colour]
+type = "colour"
+default = [255, 255, 255, 255]
+label = "Self Colour"
+
+[settings.ally_on]
+type = "bool"
+default = true
+label = "Label Party & Alliance"
+help = "Party and alliance members."
+
+[settings.ally_size]
+type = "number"
+default = 1.0
+min = 0.25
+max = 4.0
+step = 0.05
+label = "Ally Size"
+
+[settings.ally_colour]
+type = "colour"
+default = [120, 235, 120, 255]
+label = "Ally Colour"
+
+[settings.trust_on]
+type = "bool"
+default = true
+label = "Label Trusts & Pets"
+help = "Your trusts and your pet."
+
+[settings.trust_size]
+type = "number"
+default = 1.0
+min = 0.25
+max = 4.0
+step = 0.05
+label = "Trust Size"
+
+[settings.trust_colour]
+type = "colour"
+default = [150, 255, 200, 255]
+label = "Trust Colour"
+
+[settings.player_on]
+type = "bool"
+default = true
+label = "Label Other Players"
+
+[settings.player_size]
+type = "number"
+default = 1.0
+min = 0.25
+max = 4.0
+step = 0.05
+label = "Player Size"
+
+[settings.player_colour]
+type = "colour"
+default = [230, 230, 230, 255]
+label = "Player Colour"
+
+[settings.npc_on]
+type = "bool"
+default = true
+label = "Label NPCs"
+
+[settings.npc_size]
+type = "number"
+default = 1.0
+min = 0.25
+max = 4.0
+step = 0.05
+label = "NPC Size"
+
+[settings.npc_colour]
+type = "colour"
+default = [130, 180, 255, 255]
+label = "NPC Colour"
+
+[settings.mob_on]
+type = "bool"
+default = true
+label = "Label Monsters"
+
+[settings.mob_size]
+type = "number"
+default = 1.0
+min = 0.25
+max = 4.0
+step = 0.05
+label = "Mob Size"
+
+[settings.mob_colour]
+type = "colour"
+default = [255, 110, 90, 255]
+label = "Mob Colour"
+
+[commands.nametags]
+help = "Turns the custom name labels on or off for the session (the setting stays as it was)."
+args = ""
+forms = [
+  { args = "on", help = "Hides the stock plates and draws the labels." },
+  { args = "off", help = "Gives the stock name plates back." },
+  { args = "diag", help = "Reports the raw position, height and anchor fields of your target (or the nearest entity)." },
+]

@@ -1,0 +1,56 @@
+# Target Cast Bars 1.0.0 — new for XIFO (not a port). The current target's cast as a bar:
+# the data is the client's own decoded action events (s2c 0x028, the "action" event), and
+# the rules mirror the client's cast tracking (combat.rs track_cast: category 8/7 with the
+# "ca" marker starts, 3/4/11 finishes, any other arg on a start the interrupt) and the
+# modern target panel's display rules (modern/hud.rs target_cast: a spell lives to its base
+# cast time + 2 s, a readied skill 10 s). The spell's name and cast time are the client's
+# dat (res.spell); a monster skill's name is res.mob_skill. The panel is the
+# recastbar/target-bar pattern: elements replaced by id, the grips hidden rather than
+# removed (a remove takes the handler with it), the frame event redrawing while a drag is
+# on. Drag the bar to move it, its bottom-right corner to resize it; both stay.
+name = "Target Cast Bars"
+version = "1.0.0"
+description = "The current target's cast as a bar: the spell or skill's name on it, the target's name above it (toggleable), eight fill colours, and an always-show option. Drag it to move it, its bottom-right corner to resize it."
+permissions = []
+
+[commands.targetcast]
+help = "Shows or hides the Target Cast Bars for this session."
+args = ""
+forms = [
+  { args = "reset", help = "Puts the bar back at its default place and size." },
+]
+
+[commands.tcast]
+help = "The same as //targetcast."
+args = ""
+
+[settings.on]
+type = "bool"
+default = true
+label = "Target Cast Bars"
+help = "Shows the current target's cast as a bar: the spell or skill's name on it, the fill running with the cast. //targetcast toggles it for the session."
+
+[settings.show_name]
+type = "bool"
+default = true
+label = "Target Name"
+help = "Shows the target's name above the bar."
+
+[settings.always]
+type = "bool"
+default = false
+label = "Always Show"
+help = "Keeps the bar on screen while you have a target, even when it is not casting: an empty bar with no name, still draggable and resizable. With no target it hides, as the bar is the target's."
+
+[settings.show_grip]
+type = "bool"
+default = true
+label = "Corner Grip"
+help = "Shows the small square at the bar's bottom-right corner that resizes it. Hidden, the corner still resizes the bar — drag it — with nothing showing."
+
+[settings.colour]
+type = "enum"
+default = "Teal"
+options = ["Teal", "Blue", "Green", "Red", "Orange", "Purple", "Gold", "White"]
+label = "Cast Bar Colour"
+help = "The fill's colour. Teal is the client's own cast-bar colour."

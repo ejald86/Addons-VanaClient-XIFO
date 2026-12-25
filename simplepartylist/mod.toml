@@ -1,4 +1,4 @@
-# Simple Party List 1.1.0 — new for XIFO (not a port). The party as the screenshot ask had it: a frameless
+# Simple Party List 1.1.1 — new for XIFO (not a port). The party as the screenshot ask had it: a frameless
 # list floating over the world, one row per member — job icons, status icons, the leader's star, the
 # name, the distance in yalms, and the HP, MP and TP bars with their values — standing in for the
 # game's party window (hidden while the list is up). Drag the list to move it, drag its bottom-right
@@ -7,7 +7,7 @@
 # The rows are HUD elements replaced by id (the recastbar's pattern — a window's place cannot be moved
 # from the mod in the modern UI); the game's party window is hidden with ui.native.hide ("party").
 name = "Simple Party List"
-version = "1.1.0"
+version = "1.1.1"
 # The id is pinned so renaming the folder keeps the saved place, size and settings (they are kept
 # under the id, not the folder name).
 id = "partylist"

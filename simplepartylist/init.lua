@@ -400,7 +400,7 @@ local function draw()
         if pct then
           hud.text("p" .. i .. g, { x = gbx + gbw / 2, y = by + 1 * s,
             text = ("%.0f%%"):format(frac * 100), size = 0.7 * sc, align = "center",
-            colour = C.value, outline = C.outline })
+            colour = C.value, outline = C.outline, layer = 1 })
         else
           hud.remove("p" .. i .. g)
         end
@@ -492,7 +492,7 @@ local function draw()
       if pct then
         hud.text("p" .. i .. b, { x = bar_x + bar_w / 2, y = by - 2 * s,
           text = ("%.0f%%"):format(frac * 100), size = 0.6 * sc, align = "center",
-          colour = C.value, outline = C.outline })
+          colour = C.value, outline = C.outline, layer = 1 })
       else
         hud.remove("p" .. i .. b)
       end

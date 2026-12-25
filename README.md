@@ -6,6 +6,10 @@
 
 <img width="518" height="123" alt="Screenshot_20261223_181004" src="https://github.com/user-attachments/assets/614c8943-999a-44e4-bfd2-2ed1aeecc9b0" />
 
+# TargetCast
+
+<img width="194" height="18" alt="image" src="https://github.com/user-attachments/assets/1b74d47f-f1cd-4606-91ce-eeb08ae5baed" />
+
 # Minimap Plus
 
 <img width="233" height="231" alt="image" src="https://github.com/user-attachments/assets/8b21d309-e1f7-4dfb-9836-f6869606e5f1" />
@@ -19,4 +23,6 @@
 **Classic:**
 
 <img width="522" height="122" alt="image" src="https://github.com/user-attachments/assets/df626bc7-194c-4144-9e31-b339ad53148f" />
+
+
 

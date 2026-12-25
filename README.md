@@ -12,9 +12,11 @@
 
 # Simple Party List
 
-Modern
+**Modern:**
+
 <img width="518" height="170" alt="image" src="https://github.com/user-attachments/assets/05659ffa-dd1b-4667-bd81-0c0024bd1832" />
 
-Classic
+**Classic:**
+
 <img width="522" height="122" alt="image" src="https://github.com/user-attachments/assets/df626bc7-194c-4144-9e31-b339ad53148f" />
 

@@ -1,4 +1,4 @@
--- Simple Party List 1.0.0 — new for XIFO (not a port). The party as the screenshot ask had it: a frameless
+-- Simple Party List 1.1.0 — new for XIFO (not a port). The party as the screenshot ask had it: a frameless
 -- list floating over the world, one row per member — status icons, the leader's star, the name, the
 -- distance in yalms, and the HP, MP and TP bars with their values — standing in for the game's party
 -- window (hidden while the list is up). Drag the list to move it, drag its bottom-right corner to
@@ -32,9 +32,21 @@ local GRIP = 14               -- the resize grip's corner square
 local ICON, ICON_GAP, MAX_ICONS = 13, 2, 6
 local NAME_CLIP = 16
 local MIN_W, MAX_W = 200, 640
--- The floor is two rows: a list dragged smaller than its party hides the rows past its bottom whole,
--- and a party's growth grows the list again.
-local MIN_H, MAX_H = 2 * ROW_H + 2 * PAD, 900
+local MAX_H = 900
+-- The classic design's row: a name line over one bar line, so a shorter row. Its status icons sit in
+-- a small grid at the left; its HP and MP gauges run side by side below, and it has no TP bar.
+local ROW_H_CLASSIC = 38
+local C_ICON, C_ICON_GAP, C_ICON_COLS = 11, 2, 3
+local C_BAR_Y, C_BAR_H = 21, 12
+local C_LABEL_W, C_VALUE_W = 18, 30
+-- The row height and the two-row floor follow the design: the floor is two rows of whichever the
+-- list is drawn in, so a list dragged smaller than its party hides the rows past its bottom whole.
+local function row_height()
+  return settings.get("design") == "Classic" and ROW_H_CLASSIC or ROW_H
+end
+local function min_height()
+  return 2 * row_height() + 2 * PAD
+end
 local MAX_ROWS = 18           -- our party 0..5, the alliance's 6..17
 local STORE_KEY = "partylist"
 
@@ -42,13 +54,15 @@ local STORE_KEY = "partylist"
 -- the fill inset a pixel so the track reads as its frame; the name white with a black outline, the
 -- distance blue, the leader's star gold.
 local C = {
-  bar = { { 218, 87, 102 }, { 191, 209, 159 }, { 79, 154, 237 } },
+  -- The client's own bar colours — its theme palette's hp, mp and tp — so the list's bars match the
+  -- game's UI. (The earlier look was a red, a green and a blue of our own.)
+  bar = { { 233, 76, 91 }, { 65, 158, 230 }, { 219, 161, 59 } },
   track = { 14, 14, 20, 210 },
   name = { 250, 248, 240 },
   outline = { 0, 0, 0, 255 },
   label = { 185, 185, 195 },
   value = { 255, 255, 255 },
-  dist = { 112, 172, 255 },
+  dist = { 121, 184, 236 },
   star = { 255, 214, 84 },
   target = { 255, 230, 64 },
   grip = { 205, 205, 215, 170 },
@@ -59,6 +73,8 @@ local BG_COLORS = {
   ["Dark"] = { 10, 12, 18 },
   ["Steel Grey"] = { 60, 66, 76 },
   ["Dark Blue"] = { 20, 36, 70 },
+  -- The client's own panel surface (theme.json), for a list that reads as part of the UI.
+  ["Client Surface"] = { 20, 33, 44 },
 }
 local BAR_LABEL = { "HP", "MP", "TP" }
 -- The jobs by id (the client's own order: 1 Warrior .. 22 Rune Fencer, 0 none), for the icons at the
@@ -124,9 +140,10 @@ local function scale()
 end
 
 -- What the list says, so a redraw happens only when something on it changed.
-local function signature(rows, w, h, u, sc, bg, tgt, bgcol)
-  local t = { w, h, u, sc, bg, tgt or -1, bgcol or "?", settings.get("distance") == true and 1 or 0,
-    settings.get("job_icons") ~= false and 1 or 0 }
+local function signature(rows, w, h, u, sc, bg, tgt, bgcol, design)
+  local t = { w, h, u, sc, bg, tgt or -1, bgcol or "?", design or "?", settings.get("distance") == true and 1 or 0,
+    settings.get("job_icons") ~= false and 1 or 0, settings.get("bar_percent") == true and 1 or 0,
+    settings.get("bar_value_colors") ~= false and 1 or 0 }
   for _, r in ipairs(rows) do
     local m = r.m
     t[#t + 1] = m.id or -1
@@ -164,6 +181,7 @@ local function remove_row(i)
     hud.remove("f" .. i .. b)
     hud.remove("l" .. i .. b)
     hud.remove("v" .. i .. b)
+    hud.remove("p" .. i .. b)
   end
   for k = 1, MAX_ICONS do
     hud.remove("i" .. i .. "_" .. k)
@@ -202,11 +220,11 @@ local function ensure_place(rows)
     x = (saved and tonumber(s.x)) or 24,
     y = (saved and tonumber(s.y)) or 120,
     w = math.max(MIN_W, math.min(MAX_W, (saved and tonumber(s.w)) or 300)),
-    h = math.max(MIN_H, math.min(MAX_H, (saved and tonumber(s.h)) or (n * ROW_H + 2 * PAD))),
+    h = math.max(min_height(), math.min(MAX_H, (saved and tonumber(s.h)) or (n * row_height() + 2 * PAD))),
   }
   sized = saved and s.sized == true
   if not sized then
-    place.h = math.max(MIN_H, math.min(MAX_H, n * ROW_H + 2 * PAD))
+    place.h = math.max(min_height(), math.min(MAX_H, n * row_height() + 2 * PAD))
   end
 end
 PL.ensure_place = ensure_place
@@ -231,9 +249,9 @@ local function draw()
   -- joining shows at once. Once the player drags the grip the size is theirs — and a party's growth
   -- grows it again, the shrunk size giving way to the new faces.
   if not sized then
-    place.h = math.max(MIN_H, math.min(MAX_H, math.min(MAX_ROWS, #rows) * ROW_H + 2 * PAD))
+    place.h = math.max(min_height(), math.min(MAX_H, math.min(MAX_ROWS, #rows) * row_height() + 2 * PAD))
   elseif last_n and #rows > last_n then
-    place.h = math.max(place.h, math.max(MIN_H, math.min(MAX_H, #rows * ROW_H + 2 * PAD)))
+    place.h = math.max(place.h, math.max(min_height(), math.min(MAX_H, #rows * row_height() + 2 * PAD)))
   end
   last_n = #rows
   if settings.get("hide_native") ~= false then
@@ -256,14 +274,17 @@ local function draw()
   local u = scr.ui_scale or 1
   local sc = scale()
   local s = u * sc
+  local row_h = row_height()
   local bg = math.max(0, math.min(100, tonumber(settings.get("background")) or 0))
   local bgcol = settings.get("background_color")
   local bgc = BG_COLORS[bgcol] or BG_COLORS.Dark
+  local pct = settings.get("bar_percent") == true
+  local valcol = settings.get("bar_value_colors") ~= false
   -- The current target's id, so the row it belongs to can wear the target's yellow.
   local tgt
   local pok, pl = pcall(game.player)
   if pok and type(pl) == "table" then tgt = pl.target end
-  local sig = signature(rows, place.w, place.h, u, sc, bg, tgt, bgcol)
+  local sig = signature(rows, place.w, place.h, u, sc, bg, tgt, bgcol, settings.get("design"))
   if sig == last_sig then return end
   last_rows = rows
 
@@ -272,7 +293,7 @@ local function draw()
   -- The rows that fit the list's height: the HUD elements draw whole — there is no clip — so the
   -- rows past the bottom hide rather than hang below the panel (the window version clipped them
   -- mid-row). Growing the list brings them back.
-  local fit = math.max(1, math.floor((h - 2 * PAD * s) / (ROW_H * s)))
+  local fit = math.max(1, math.floor((h - 2 * PAD * s) / (row_h * s)))
   local shown = math.min(MAX_ROWS, #rows, fit)
 
   -- The background panel, always stood (a remove and a late re-put would append it over the rows),
@@ -289,7 +310,108 @@ local function draw()
   for i = 1, shown do
     local r = rows[i]
     local m = r.m
-    local ry = y + (PAD + (i - 1) * ROW_H) * s
+    local ry = y + (PAD + (i - 1) * row_h) * s
+    if settings.get("design") == "Classic" then
+      -- The classic row: a status-icon grid at the left, the leader's star, the job glyph and the
+      -- name on the top line with the distance at the right, and the HP and MP gauges side by side
+      -- below. No TP bar; the modern design's TP elements go.
+      local buffs = m.buffs or {}
+      local n = math.min(MAX_ICONS, #buffs)
+      local col_x = x + PAD * s
+      for k = 1, n do
+        local tip
+        local sok, name = pcall(res.status, buffs[k])
+        if sok and name then tip = { title = name } end
+        local col = (k - 1) % C_ICON_COLS
+        local irow = math.floor((k - 1) / C_ICON_COLS)
+        hud.icon("i" .. i .. "_" .. k, { kind = "status", id = buffs[k],
+          x = col_x + col * (C_ICON + C_ICON_GAP) * s,
+          y = ry + (1 + irow * (C_ICON + C_ICON_GAP)) * s,
+          size = C_ICON * s, tip = tip })
+      end
+      for k = (icon_n[i] or 0), n + 1, -1 do
+        hud.remove("i" .. i .. "_" .. k)
+      end
+      icon_n[i] = n
+      -- The top line, starting after the icon column: the leader's star, the job glyph, the name.
+      local tx = col_x + (C_ICON_COLS * (C_ICON + C_ICON_GAP) + 2) * s
+      if m.leader and star_ok then
+        local ok = pcall(hud.image, "s" .. i, { path = "star.png", x = tx, y = ry + NAME_Y * s,
+          w = 12 * s, h = 12 * s })
+        if not ok then star_ok = false end
+        tx = tx + 13 * s
+      else
+        hud.remove("s" .. i)
+      end
+      if settings.get("job_icons") ~= false and job_icons_ok then
+        local jn = JOB_NAMES[m.main_job or 0]
+        if jn then
+          local ok = pcall(hud.image, "j" .. i, { path = "icons/jobs/" .. string.lower(jn) .. ".png",
+            x = tx, y = ry + NAME_Y * s, w = 12 * s, h = 12 * s,
+            tip = { title = JOB_FULL[m.main_job] or jn } })
+          if not ok then job_icons_ok = false end
+          tx = tx + 13 * s
+        else
+          hud.remove("j" .. i)
+        end
+      else
+        hud.remove("j" .. i)
+      end
+      hud.text("n" .. i, { x = tx, y = ry + NAME_Y * s, text = clip(m.name or "?", NAME_CLIP),
+        size = 1.0 * sc, font = "bold",
+        colour = (tgt and m.id == tgt) and C.target or (m.leader and not star_ok) and C.star or C.name,
+        outline = C.outline })
+      if settings.get("distance") == true and r.dist then
+        hud.text("d" .. i, { x = x + w - PAD * s, y = ry + NAME_Y * s, text = ("%.1fy"):format(r.dist),
+          size = 0.9 * sc, align = "right", colour = C.dist, outline = C.outline })
+      else
+        hud.remove("d" .. i)
+      end
+      -- The bottom line: the HP gauge (left) and the MP gauge (right), side by side.
+      local area_x = col_x + (C_ICON_COLS * (C_ICON + C_ICON_GAP) + 2) * s
+      local area_w = (x + w - PAD * s) - area_x
+      local hp_w = math.floor(area_w * 0.55)
+      local by = ry + C_BAR_Y * s
+      for g = 1, 2 do
+        local gx = area_x + ((g - 1) * (hp_w + 4 * s))
+        local gw = (g == 1) and hp_w or (area_w - hp_w - 4 * s)
+        local frac, val
+        if g == 1 then
+          frac = (m.hp_max and m.hp_max > 0) and ((m.hp or 0) / m.hp_max) or ((m.hpp or 0) / 100)
+          val = tostring(m.hp or 0)
+        else
+          frac = (m.mpp or 0) / 100
+          val = tostring(m.mp or 0)
+        end
+        frac = math.max(0, math.min(1, frac))
+        hud.text("l" .. i .. g, { x = gx, y = by - 1 * s, text = BAR_LABEL[g],
+          size = 0.8 * sc, colour = C.label })
+        local gbx = gx + C_LABEL_W * s
+        local gbw = math.max(10 * s, gw - (C_LABEL_W + C_VALUE_W) * s)
+        hud.rect("t" .. i .. g, { x = gbx, y = by, w = gbw, h = C_BAR_H * s, colour = C.track })
+        if frac > 0 then
+          hud.rect("f" .. i .. g, { x = gbx + s, y = by + s, h = (C_BAR_H - 2) * s,
+            w = math.max(s, (gbw - 2 * s) * frac), colour = C.bar[g] })
+        else
+          hud.remove("f" .. i .. g)
+        end
+        hud.text("v" .. i .. g, { x = gx + gw, y = by - 1 * s, text = val, size = 0.8 * sc,
+          align = "right", colour = valcol and C.bar[g] or C.value })
+        if pct then
+          hud.text("p" .. i .. g, { x = gbx + gbw / 2, y = by + 1 * s,
+            text = ("%.0f%%"):format(frac * 100), size = 0.7 * sc, align = "center",
+            colour = C.value, outline = C.outline })
+        else
+          hud.remove("p" .. i .. g)
+        end
+      end
+      -- The classic design has no TP bar: the modern one's elements go.
+      hud.remove("t" .. i .. 3)
+      hud.remove("f" .. i .. 3)
+      hud.remove("l" .. i .. 3)
+      hud.remove("v" .. i .. 3)
+      hud.remove("p" .. i .. 3)
+    else
     -- The name band: the job's icon at the left, the leader's star after it (or a gold name when the
     -- star cannot be drawn), the name, the distance at the right.
     local nx = x + PAD * s
@@ -366,11 +488,19 @@ local function draw()
       hud.text("l" .. i .. b, { x = x + PAD * s, y = by - u, text = BAR_LABEL[b], size = 0.8 * sc,
         colour = C.label })
       hud.text("v" .. i .. b, { x = x + w - PAD * s, y = by - u, text = val, size = 0.8 * sc,
-        align = "right", colour = C.value })
+        align = "right", colour = valcol and C.bar[b] or C.value })
+      if pct then
+        hud.text("p" .. i .. b, { x = bar_x + bar_w / 2, y = by - 2 * s,
+          text = ("%.0f%%"):format(frac * 100), size = 0.6 * sc, align = "center",
+          colour = C.value, outline = C.outline })
+      else
+        hud.remove("p" .. i .. b)
+      end
+    end
     end
     -- The row's hit rect: the clicks and the drags, over the row's whole band. Stood hidden at
     -- load, so this shows it in place: a remove would take its handler with it.
-    hud.set("hit" .. i, { x = x, y = y + (i - 1) * ROW_H * s, w = w, h = ROW_H * s, visible = true })
+    hud.set("hit" .. i, { x = x, y = y + (i - 1) * row_h * s, w = w, h = row_h * s, visible = true })
   end
   -- The rows beyond the party: their hit rects hide, stood for when the party grows again.
   for i = shown + 1, MAX_ROWS do
@@ -456,7 +586,7 @@ hud.on("grip", function(_, e)
     if ok and type(scr) == "table" then u = scr.ui_scale or 1 end
     local sc = scale()
     place.w = math.max(MIN_W, math.min(MAX_W, size_from.w + (e.dx or 0) / (u * sc)))
-    place.h = math.max(MIN_H, math.min(MAX_H, size_from.h + (e.dy or 0) / (u * sc)))
+    place.h = math.max(min_height(), math.min(MAX_H, size_from.h + (e.dy or 0) / (u * sc)))
     last_sig = nil
     if e.kind == "drag_end" then
       size_from = nil

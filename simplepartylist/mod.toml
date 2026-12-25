@@ -1,4 +1,4 @@
-# Simple Party List 1.0.0 — new for XIFO (not a port). The party as the screenshot ask had it: a frameless
+# Simple Party List 1.1.0 — new for XIFO (not a port). The party as the screenshot ask had it: a frameless
 # list floating over the world, one row per member — job icons, status icons, the leader's star, the
 # name, the distance in yalms, and the HP, MP and TP bars with their values — standing in for the
 # game's party window (hidden while the list is up). Drag the list to move it, drag its bottom-right
@@ -7,7 +7,10 @@
 # The rows are HUD elements replaced by id (the recastbar's pattern — a window's place cannot be moved
 # from the mod in the modern UI); the game's party window is hidden with ui.native.hide ("party").
 name = "Simple Party List"
-version = "1.0.0"
+version = "1.1.0"
+# The id is pinned so renaming the folder keeps the saved place, size and settings (they are kept
+# under the id, not the folder name).
+id = "partylist"
 description = "The party as a frameless list floating over the world: job icons, status icons, the leader's star, the name, the distance in yalms, and the HP, MP and TP bars with their values — standing in for the game's party window. Drag the list to move it, its corner to resize; the background's opacity is a 0-100 percentage. Click a row to target its member."
 permissions = ["ui.native", "actions"]
 
@@ -47,9 +50,9 @@ help = "The dark panel behind the rows, as a percentage: 0 lets them float bare 
 [settings.background_color]
 type = "enum"
 default = "Dark"
-options = ["Dark", "Steel Grey", "Dark Blue"]
+options = ["Dark", "Steel Grey", "Dark Blue", "Client Surface"]
 label = "Background Colour"
-help = "The panel behind the rows: the dark the list started with, a dark steel grey, or a dark blue. Background Opacity sets how solid it is."
+help = "The panel behind the rows: the dark the list started with, a dark steel grey, a dark blue, or the client's own panel surface. Background Opacity sets how solid it is."
 
 [settings.alliance]
 type = "bool"
@@ -77,3 +80,22 @@ max = 2.0
 step = 0.05
 label = "List Size"
 help = "Grows or shrinks everything the list draws — names, icons, bars and the rows' height. The corner grip still moves and stretches the list itself."
+
+[settings.design]
+type = "enum"
+default = "Modern"
+options = ["Modern", "Classic"]
+label = "Design"
+help = "Modern: the name band over three stacked HP, MP and TP bars. Classic: a status-icon column at the left, the name and distance above, and the HP and MP gauges side by side below, in a shorter row."
+
+[settings.bar_percent]
+type = "bool"
+default = false
+label = "Bar Percentages"
+help = "Shows the remaining percentage inside each bar (HP, MP and TP), as well as the value at the right of it."
+
+[settings.bar_value_colors]
+type = "bool"
+default = true
+label = "Coloured Bar Values"
+help = "Shows each bar's value in that bar's own colour, as the client's party bars do. Turn it off to put the values back in white."

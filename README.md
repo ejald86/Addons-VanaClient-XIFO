@@ -30,7 +30,7 @@ Replaces NPCs, players, enemies etc nametags with custom ones. Some nametags do 
 <img width="59" height="33" alt="image" src="https://github.com/user-attachments/assets/6f44efec-e6ef-42e0-8ada-ff109851ed82" />
 
 # Mobpanel
-Based off mobinfo.
+Based on mobinfo.
 
 Data files from mobdb: https://github.com/ThornyFFXI/mobdb
 

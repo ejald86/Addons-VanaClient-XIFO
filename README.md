@@ -12,4 +12,7 @@
 
 # Simple Party List
 
-<img width="629" height="422" alt="image" src="https://github.com/user-attachments/assets/33417561-fcab-428a-9308-6e4ceba08aa8" />
+<img width="518" height="170" alt="image" src="https://github.com/user-attachments/assets/05659ffa-dd1b-4667-bd81-0c0024bd1832" />
+
+<img width="522" height="122" alt="image" src="https://github.com/user-attachments/assets/df626bc7-194c-4144-9e31-b339ad53148f" />
+

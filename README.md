@@ -24,5 +24,8 @@
 
 <img width="522" height="122" alt="image" src="https://github.com/user-attachments/assets/df626bc7-194c-4144-9e31-b339ad53148f" />
 
+# Nametags (Experimental)
+Replaces NPCs, players, enemies etc nametags with custom ones. Some nametags do not match the character models correctly.
 
+<img width="59" height="33" alt="image" src="https://github.com/user-attachments/assets/6f44efec-e6ef-42e0-8ada-ff109851ed82" />
 

@@ -31,6 +31,7 @@ Replaces NPCs, players, enemies etc nametags with custom ones. Some nametags do 
 
 # Mobpanel
 Based off mobinfo.
+
 Data files from mobdb: https://github.com/ThornyFFXI/mobdb
 
 <img width="271" height="210" alt="image" src="https://github.com/user-attachments/assets/e5dd91b5-efeb-4a94-a167-44166b71c723" />
